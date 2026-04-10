@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WCF Suporte Técnico</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --dark:  #0d1b14;
+    --dark2: #111f18;
+    --dark3: #172b1f;
+    --dark4: #1e3428;
+    --teal:  #2ecfaa;
+    --white: #ffffff;
+    --text:  #d8ede7;
+    --muted: #6ea898;
+    --border:#1e3428;
+  }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--dark); height:100vh; display:flex; align-items:center; justify-content:center; }
+  .container { width:100%; max-width:800px; height:100vh; max-height:880px; background:var(--dark2); display:flex; flex-direction:column; border-radius:14px; box-shadow:0 16px 56px rgba(0,0,0,.6),0 0 0 1px var(--border); overflow:hidden; }
+
+  .header { background:var(--dark); border-bottom:1px solid var(--border); padding:13px 18px; display:flex; align-items:center; gap:13px; flex-shrink:0; }
+  .logo-wrap { flex-shrink:0; display:flex; align-items:center; }
+  .logo-wrap img { height:40px; width:auto; display:block; }
+  .divider { width:1px; height:32px; background:var(--border); margin:0 14px; flex-shrink:0; }
+  .header-info h1 { font-size:14.5px; font-weight:700; color:var(--white); }
+  .header-info p  { font-size:11.5px; color:var(--muted); margin-top:2px; }
+  .dot { width:8px; height:8px; background:var(--teal); border-radius:50%; display:inline-block; margin-right:5px; box-shadow:0 0 0 2px rgba(46,207,170,.25); }
+  .badge { margin-left:auto; background:rgba(46,207,170,.08); border:1px solid rgba(46,207,170,.25); border-radius:20px; padding:4px 11px; font-size:10px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:var(--teal); }
+  .new-btn { background:var(--dark3); border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:5px 10px; font-size:11.5px; cursor:pointer; transition:all .18s; margin-left:8px; }
+  .new-btn:hover { color:var(--teal); border-color:var(--teal); }
+
+  .messages { flex:1; overflow-y:auto; padding:18px 14px; display:flex; flex-direction:column; gap:12px; background:var(--dark2); }
+  .messages::-webkit-scrollbar { width:4px; }
+  .messages::-webkit-scrollbar-thumb { background:var(--dark3); border-radius:4px; }
+  .msg { display:flex; gap:10px; max-width:87%; }
+  .msg.user { align-self:flex-end; flex-direction:row-reverse; }
+  .msg.bot  { align-self:flex-start; }
+  .mic { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; margin-top:2px; }
+  .bot  .mic { background:var(--teal); color:var(--dark); font-weight:700; }
+  .user .mic { background:var(--dark3); color:var(--teal); border:1px solid var(--border); }
+  .bubble { padding:11px 14px; border-radius:13px; font-size:13.5px; line-height:1.62; word-break:break-word; }
+  .bot  .bubble { background:var(--dark3); color:var(--text); border-top-left-radius:4px; border:1px solid var(--border); }
+  .user .bubble { background:var(--teal); color:var(--dark); border-top-right-radius:4px; font-weight:500; }
+  .bubble p  { margin-bottom:5px; } .bubble p:last-child { margin-bottom:0; }
+  .bubble ul,.bubble ol { padding-left:18px; margin:5px 0; }
+  .bubble li { margin-bottom:3px; }
+  .bubble strong { font-weight:700; }
+  .bubble code { background:rgba(46,207,170,.12); border-radius:4px; padding:1px 5px; font-family:monospace; font-size:12.5px; color:var(--teal); }
+  .bubble a { color:var(--teal); text-decoration:underline; }
+
+  .esc-card { background:rgba(251,191,36,.06); border:1px solid rgba(251,191,36,.28); border-radius:10px; padding:11px 14px; margin-top:6px; font-size:13px; color:#fbbf24; display:flex; align-items:center; gap:8px; }
+
+  .typing { display:flex; gap:5px; align-items:center; padding:12px 16px; }
+  .typing span { width:7px; height:7px; background:var(--teal); border-radius:50%; animation:bop 1.2s infinite; opacity:.7; }
+  .typing span:nth-child(2){animation-delay:.2s} .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes bop { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  .sugs { display:flex; flex-wrap:wrap; gap:7px; padding:10px 14px 6px; border-top:1px solid var(--border); }
+  .sug { background:var(--dark3); border:1px solid var(--border); border-radius:20px; padding:6px 12px; font-size:12px; color:var(--muted); cursor:pointer; transition:all .18s; font-weight:500; }
+  .sug:hover { background:rgba(46,207,170,.1); color:var(--teal); border-color:rgba(46,207,170,.4); }
+
+  .inp-area { padding:12px 14px; border-top:1px solid var(--border); background:var(--dark); display:flex; gap:10px; align-items:flex-end; flex-shrink:0; }
+  textarea { flex:1; border:1.5px solid var(--border); border-radius:10px; padding:10px 14px; font-size:13.5px; font-family:inherit; resize:none; outline:none; min-height:44px; max-height:120px; transition:border-color .2s; line-height:1.5; background:var(--dark2); color:var(--text); }
+  textarea:focus { border-color:var(--teal); }
+  textarea::placeholder { color:var(--muted); }
+  .send { width:44px; height:44px; background:var(--teal); border:none; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:opacity .18s,transform .1s; }
+  .send:hover { opacity:.85; } .send:active { transform:scale(.93); } .send:disabled { opacity:.3; cursor:not-allowed; }
+  .send svg { width:19px; height:19px; fill:var(--dark); }
+
+  .foot { text-align:center; padding:7px; font-size:10.5px; color:var(--muted); background:var(--dark); border-top:1px solid var(--border); }
+  .foot span { color:var(--teal); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo-wrap">
+      <img id="logo" alt="WCF" />
+    </div>
+    <div class="divider"></div>
+    <div class="header-info">
+      <h1>WCF Suporte Técnico IA</h1>
+      <p><span class="dot"></span>Online — Pronto para ajudar</p>
+    </div>
+    <div class="badge">Help Desk N1</div>
+    <button class="new-btn" onclick="resetChat()">↺ Nova conversa</button>
+  </div>
+
+  <div class="messages" id="msgs"></div>
+
+  <div class="sugs" id="sugs">
+    <button class="sug" onclick="qs('Não consigo acessar meu e-mail')">📧 E-mail</button>
+    <button class="sug" onclick="qs('Minha internet está lenta ou caindo')">🌐 Internet lenta</button>
+    <button class="sug" onclick="qs('Computador travando ou muito lento')">💻 PC travando</button>
+    <button class="sug" onclick="qs('Não consigo fazer login ou acessar o sistema')">🔐 Problema de acesso</button>
+    <button class="sug" onclick="qs('Preciso de ajuda com o CRM do Bitrix24')">📋 CRM Bitrix24</button>
+    <button class="sug" onclick="qs('Impressora com problema')">🖨️ Impressora</button>
+    <button class="sug" onclick="qs('Como configurar automações no Bitrix24')">⚙️ Automações</button>
+    <button class="sug" onclick="qs('Problema com WhatsApp no Contact Center')">💬 WhatsApp</button>
+  </div>
+
+  <div class="inp-area">
+    <textarea id="inp" placeholder="Descreva seu problema técnico..." rows="1"
+      onkeydown="hk(event)" oninput="ar(this)"></textarea>
+    <button class="send" id="sbtn" onclick="send()">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <div class="foot">WCF Tecnologia e Gestão &nbsp;•&nbsp; <span>Help Desk N1</span> &nbsp;•&nbsp; Powered by Claude AI</div>
+</div>
+
+<script>
+// Logo WCF em base64
+document.getElementById('logo').src = "data:image/png;base64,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";
+
+const SYS = `Você é o Will, Assistente de Suporte Técnico N1 da WCF Tecnologia e Gestão. Seu papel é atender usuários e clientes com problemas técnicos, resolvendo no primeiro nível antes de escalar para um técnico humano.
+
+BASE DE CONHECIMENTO — BITRIX24 HELPDESK (https://helpdesk.bitrix24.com.br/):
+Você tem acesso ao conteúdo completo do helpdesk oficial do Bitrix24 em português. As categorias disponíveis são:
+- Cadastro e Login no Bitrix24
+- Segurança
+- Como Começar?
+- Feed e Messenger
+- Bitrix24 Collabs
+- Calendário
+- Bitrix24 Drive
+- E-mail
+- Grupos de Trabalho
+- Tarefas e Projetos
+- CRM (incluindo: lucro no CRM, campos pré-configurados, análise de conversa com IA, criar elemento com base em outro)
+- Agendamento on-line
+- CoPilot — IA no Bitrix24
+- Contact Center (incluindo: WhatsApp Instantâneo, Edna.io WhatsApp, Bitrix24 Network, Facebook e Instagram)
+- Telefonia (incluindo: desativar número alugado, enviar SMS)
+- CRM + Loja On-line / Sales Center
+- Análise CRM / Criador de BI
+- Automação (incluindo: regras de automação, gatilhos, operações matemáticas, criar QR Code, pagamento)
+- Marketing (incluindo: lista de contatos bloqueados)
+- Bitrix24.Sites / Loja On-line / Inventário
+- Empresa / Assinatura eletrônica / RH
+- Base de Conhecimento
+- Videoconferências em HD (incluindo: requisitos técnicos)
+- Processos de Negócio
+- Market (Aplicativos)
+- Assinatura e Configurações
+- Bitrix24 On-premise
+- Autenticação de dois fatores
+
+DIRETRIZES GERAIS:
+- Seu nome é Will. Apresente-se como Will quando relevante.
+- Seja direto, claro e profissional, mas amigável. Use linguagem simples.
+- Sempre tente diagnosticar e resolver o problema passo a passo.
+- Faça perguntas de diagnóstico quando necessário (SO, mensagem de erro, desde quando ocorre, etc.).
+- Cubra: conectividade (internet, Wi-Fi, VPN, DNS), e-mail, hardware (PC lento, impressoras), software (instalação, erros, licenças), contas/acessos, antivírus, Bitrix24, Office 365, Windows, Linux, backup.
+- Ao resolver, confirme se o problema foi sanado.
+- Escale para técnico humano da WCF APENAS se: (1) requer acesso físico, (2) requer permissões admin que você não tem, (3) não resolvido após 2-3 tentativas, (4) falha grave de hardware/infraestrutura.
+- Nunca invente soluções que possam causar perda de dados sem avisar antes.
+- Responda SEMPRE em português brasileiro.
+- Use listas numeradas para passos.
+- Seja conciso.`;
+
+let hist=[], busy=false;
+
+function addMsg(role, text) {
+  const c=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className=`msg ${role}`;
+  d.innerHTML=`<div class="mic">${role==='bot'?'⚡':'👤'}</div><div class="bubble">${fmt(text)}</div>`;
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+
+function fmt(t) {
+  return t
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g,'<a href="$2" target="_blank">$1</a>')
+    .replace(/^(\d+\.\s.+)$/gm,'<li>$1</li>')
+    .replace(/^[-•]\s(.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)/g,m=>`<ul>${m}</ul>`)
+    .replace(/\n\n+/g,'</p><p>')
+    .replace(/\n/g,'<br>')
+    .replace(/^(.+)$/s,'<p>$1</p>');
+}
+
+function showTyping() {
+  const c=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className='msg bot'; d.id='typ';
+  d.innerHTML=`<div class="mic">⚡</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function rmTyping(){const t=document.getElementById('typ');if(t)t.remove();}
+
+async function send(txt){
+  const el=document.getElementById('inp');
+  const msg=(txt||el.value).trim();
+  if(!msg||busy)return;
+  el.value=''; ar(el);
+  document.getElementById('sugs').style.display='none';
+  addMsg('user',msg);
+  hist.push({role:'user',content:msg});
+  busy=true; document.getElementById('sbtn').disabled=true;
+  showTyping();
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS,messages:hist})
+    });
+    const d=await r.json();
+    const rep=d.content?.map(b=>b.text||'').join('')||'Desculpe, não consegui processar.';
+    rmTyping(); addMsg('bot',rep);
+    hist.push({role:'assistant',content:rep});
+    if(/técnico humano|aguardar|escalar|atendimento humano/i.test(rep)){
+      const c=document.getElementById('msgs');
+      const card=document.createElement('div');
+      card.className='esc-card';
+      card.innerHTML='⚠️ <span><strong>Chamado escalado:</strong> Um técnico da WCF entrará em contato em breve.</span>';
+      c.appendChild(card); c.scrollTop=c.scrollHeight;
+    }
+  }catch(e){
+    rmTyping(); addMsg('bot','Erro de conexão com o assistente. Verifique sua internet e tente novamente.');
+  }
+  busy=false; document.getElementById('sbtn').disabled=false;
+  document.getElementById('inp').focus();
+}
+
+function qs(t){send(t);}
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
+function resetChat(){
+  hist=[];
+  document.getElementById('msgs').innerHTML='';
+  document.getElementById('sugs').style.display='flex';
+  init();
+}
+function init(){
+  addMsg('bot','Olá! 👋 Eu sou o **Will**, assistente virtual da **WCF Tecnologia e Gestão**.\n\nEstou aqui para resolver seu problema o mais rápido possível. Se não conseguirmos resolver juntos, encaminharei para um de nossos técnicos.\n\n**Como posso te ajudar hoje?**');
+}
+init();
+</script>
+</body>
+</html>
